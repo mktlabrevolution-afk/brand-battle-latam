@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brand Battle: Kumite Educativo</title>
+    <!-- Modern Typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Setup Overlay -->
+    <div id="setup-overlay" class="setup-overlay">
+        <div class="setup-card glass-panel">
+            <div class="setup-header">
+                <i class="fa-solid fa-bolt gradient-text"></i>
+                <h2>Brand Battle Setup</h2>
+                <p>Configura el Kumite Educativo ingresando tu API Key y las URLs de los Google Docs con las plantillas de análisis.</p>
+            </div>
+            
+            <form id="setup-form" class="setup-form">
+                <div class="input-group full-width">
+                    <label for="api-key"><i class="fa-solid fa-key"></i> Gemini API Key</label>
+                    <input type="password" id="api-key" placeholder="AIzaSy..." required>
+                    <small>Tu clave se guarda localmente y nunca se envía a otro servidor.</small>
+                </div>
+
+                <div class="brand-inputs-grid">
+                    <div class="input-group">
+                        <label for="brand-0-name" class="highlight-label"><i class="fa-solid fa-star"></i> Tu Marca (Principal)</label>
+                        <input type="text" id="brand-0-name" placeholder="Nombre de tu marca" required>
+                        <input type="url" id="brand-0-url" placeholder="Ej: https://tu-sitio.com" required>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="brand-1-name"><i class="fa-solid fa-fighter-jet"></i> Competidor 1</label>
+                        <input type="text" id="brand-1-name" placeholder="Nombre del competidor 1" required>
+                        <input type="url" id="brand-1-url" placeholder="Ej: https://competidor1.com" required>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="brand-2-name"><i class="fa-solid fa-fighter-jet"></i> Competidor 2</label>
+                        <input type="text" id="brand-2-name" placeholder="Nombre del competidor 2">
+                        <input type="url" id="brand-2-url" placeholder="Ej: https://competidor2.com">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="brand-3-name"><i class="fa-solid fa-fighter-jet"></i> Competidor 3</label>
+                        <input type="text" id="brand-3-name" placeholder="Nombre del competidor 3">
+                        <input type="url" id="brand-3-url" placeholder="Ej: https://competidor3.com">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="brand-4-name"><i class="fa-solid fa-fighter-jet"></i> Competidor 4</label>
+                        <input type="text" id="brand-4-name" placeholder="Nombre del competidor 4">
+                        <input type="url" id="brand-4-url" placeholder="Ej: https://competidor4.com">
+                    </div>
+                </div>
+
+                <button type="submit" id="start-battle-btn" class="primary-btn">
+                    <span>Iniciar Kumite</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </form>
+            
+            <!-- Loading State within Setup -->
+            <div id="loading-state" class="loading-state hidden">
+                <div class="loader">
+                    <div class="loader-circle"></div>
+                    <div class="loader-circle"></div>
+                    <div class="loader-circle"></div>
+                </div>
+                <h3 id="loading-text">Conectando con Gemini...</h3>
+                <p id="loading-subtext">Procesando material de las marcas</p>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="progress-bar"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div id="dashboard" class="dashboard hidden">
+        <header class="top-nav">
+            <div class="logo">
+                <i class="fa-solid fa-bolt gradient-text"></i>
+                <h1>BRAND BATTLE <span class="badge">LATAM EDU</span></h1>
+            </div>
+            <div class="nav-actions">
+                <button type="button" id="reset-setup-btn" class="secondary-btn"><i class="fa-solid fa-rotate-right"></i> Nuevo Kumite</button>
+            </div>
+        </header>
+
+        <main class="content-wrapper">
+            <!-- Strategic Overview Section -->
+            <section class="section">
+                <div class="section-header">
+                    <h2><i class="fa-solid fa-chess-knight"></i> 01. Visión Estratégica (Storytelling vs Story Doing)</h2>
+                    <p>Comparativa narrativa y de acciones concretas de las 5 marcas evaluadas.</p>
+                </div>
+                
+                <div class="horizontal-scroll-container">
+                    <div class="brands-grid" id="strategic-grid">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Intensity Matrix Section -->
+            <section class="section">
+                <div class="section-header">
+                    <h2><i class="fa-solid fa-chart-radar"></i> 02. Matriz de Intensidad (Framework 15 Tópicos)</h2>
+                    <p>Qué temas están priorizando las marcas en su comunicación táctica actual.</p>
+                </div>
+                
+                <div class="matrix-container glass-panel">
+                    <div class="matrix-table-wrapper">
+                        <table class="intensity-matrix" id="intensity-matrix-table">
+                            <thead>
+                                <tr id="matrix-header-row">
+                                    <th class="topic-col-header">Tópico</th>
+                                    <!-- Brand Headers populated via JS -->
+                                </tr>
+                            </thead>
+                            <tbody id="matrix-body">
+                                <!-- Rows populated via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="matrix-legend">
+                        <div class="legend-item"><span class="indicator alto"></span> Alto</div>
+                        <div class="legend-item"><span class="indicator medio"></span> Medio</div>
+                        <div class="legend-item"><span class="indicator bajo"></span> Bajo</div>
+                        <div class="legend-item"><span class="indicator ausente"></span> Ausente</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Synthesis Section -->
+            <section class="section">
+                <div class="section-header">
+                    <h2><i class="fa-solid fa-lightbulb"></i> 03. Síntesis y Oportunidades</h2>
+                    <p>Fortalezas, debilidades y oportunidades de diferenciación detectadas por Gemini.</p>
+                </div>
+                
+                <div class="horizontal-scroll-container">
+                    <div class="brands-grid" id="synthesis-grid">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Signature Footer -->
+        <footer class="site-footer">
+            <div class="footer-content">
+                <div class="brand-identity">
+                    <div class="logo">
+                        <i class="fa-solid fa-bolt gradient-text"></i>
+                        <h3>Brand Battle</h3>
+                    </div>
+                    <p class="tagline">Data-driven Brand Strategy</p>
+                </div>
+                
+                <div class="footer-links">
+                    <div class="link-group">
+                        <h4>Herramientas</h4>
+                        <a href="#">Brand Analyst GPT</a>
+                        <a href="#">Media Pulse</a>
+                        <a href="#">Content Engine</a>
+                    </div>
+                    <div class="link-group">
+                        <h4>Recursos</h4>
+                        <a href="#">Framework de 15 Tópicos</a>
+                        <a href="#">Guía de Storytelling</a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Grupo R'Evolution. Powered by MktLab.</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Custom Confirm Modal -->
+    <div id="confirm-modal" class="setup-overlay hidden" style="z-index: 2000;">
+        <div class="glass-panel" style="padding: 30px; text-align: center; max-width: 400px;">
+            <i class="fa-solid fa-triangle-exclamation" style="font-size: 3rem; color: var(--color-medio); margin-bottom: 20px;"></i>
+            <h3 style="margin-bottom: 10px; font-family: var(--font-heading);">¿Limpiar Dashboard?</h3>
+            <p style="color: var(--text-secondary); margin-bottom: 24px; font-size: 0.95rem;">Estás a punto de borrar los datos actuales de la batalla para empezar un nuevo kumite.</p>
+            <div style="display: flex; gap: 12px; justify-content: center;">
+                <button type="button" id="confirm-cancel-btn" class="secondary-btn">Cancelar</button>
+                <button type="button" id="confirm-accept-btn" class="primary-btn" style="margin-top: 0; padding: 10px 24px; background: var(--color-bajo);">Sí, borrar todo</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="app.js?v=3.0"></script>
+</body>
+</html>
