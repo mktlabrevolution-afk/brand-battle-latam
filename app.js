@@ -128,13 +128,37 @@ function init() {
 
 // Fetches the text content of any URL via allorigins CORS proxy and extracts text
 async function fetchWebsiteText(url) {
+    const proxiesToTry = [
+        `/api/scrape?url=${encodeURIComponent(url)}`,
+        `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
+        `https://api.codetabs.com/v1/proxy?quest=${url}`,
+        `https://corsproxy.io/?${encodeURIComponent(url)}`
+    ];
+
+    let lastError = null;
+    let textHTML = null;
+
+    for (const proxyUrl of proxiesToTry) {
+        try {
+            console.log(`Intentando conectar mediante proxy: ${proxyUrl}`);
+            const response = await fetch(proxyUrl);
+            if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+            
+            textHTML = await response.text();
+            if (textHTML) {
+                break; // Mueve al siguiente paso si tuvo éxito
+            }
+        } catch (e) {
+            console.warn(`Falló el proxy ${proxyUrl}:`, e);
+            lastError = e;
+        }
+    }
+
+    if (!textHTML) {
+        throw new Error(`Todos los proxies fallaron. Último error: ${lastError?.message || 'No se pudo obtener contenido.'}`);
+    }
+
     try {
-        const proxyUrl = `https://corsproxy.io/?${encodeURIComponent(url)}`;
-        const response = await fetch(proxyUrl);
-        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
-        
-        const textHTML = await response.text();
-        if (!textHTML) throw new Error("No se pudo obtener el contenido web.");
         
         const parser = new DOMParser();
         const doc = parser.parseFromString(textHTML, "text/html");
@@ -242,7 +266,7 @@ async function callGeminiAPI(apiKey, docText) {
                 contents: [{
                     parts: [
                         { text: SYSTEM_PROMPT },
-                        { text: "\\n\\n--- MATERIAL DE LA MARCA PARA ANALIZAR ---\\n" + docText }
+                        { text: "\n\n--- MATERIAL DE LA MARCA PARA ANALIZAR ---\n" + docText }
                     ]
                 }],
                 generationConfig: {
@@ -273,7 +297,7 @@ async function callGeminiAPI(apiKey, docText) {
             // Parse the JSON. Clean up potential markdown formatting block
             let cleanJson = rawContent;
             if (cleanJson.startsWith('```json')) {
-                cleanJson = cleanJson.replace(/^```json\\n/, '').replace(/\\n```$/, '');
+                cleanJson = cleanJson.replace(/^```json\n/, '').replace(/\n```$/, '');
             }
             
             try {
